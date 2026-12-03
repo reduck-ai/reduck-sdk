@@ -51,7 +51,7 @@ const client = createReduckClient({ apiKey: process.env.REDUCK_API_KEY! });
 const { data: run, error } = await runScript({
 	client,
 	path: { handle: "reduck", host: "search.brave.com", slug: "search" },
-	body: { browser: "managed", args: { query: "browser automation" } }
+	body: { browser: "cloud", args: { query: "browser automation" } }
 });
 if (error) throw new Error(error.error);
 
@@ -77,8 +77,8 @@ failure, `status` is `"error"` and `result` is `{ error: <message> }`;
 `error_type` tells what caused the failure, and `external_message` tells what you
 can do about it.
 
-`browser: "managed"` runs the script on a cloud browser. To run it on your own
-browser, where you are signed in to your sites, use `browser: "extension"`. Install the
+`browser: "cloud"` runs the script on a cloud browser. To run it on your own
+browser, where you are signed in to your sites, use `browser: "device"`. Install the
 [Reduck extension](https://chromewebstore.google.com/detail/reduck/koccidjchcojlmgkdhibpgjbnhcoopio)
 and pair it with your account first.
 
