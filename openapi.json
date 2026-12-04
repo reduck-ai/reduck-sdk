@@ -11042,6 +11042,13 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "concurrent_cloud_browsers_limit": {
+                      "description": "How many cloud browsers this account can have at the same time, as its plan sets. When all of them are in use, a new run stays queued until one is available. Null when the plan has no limit.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "credential": {
                       "additionalProperties": false,
                       "description": "The credential this call was made with.",
@@ -11155,6 +11162,7 @@
                     "experimental_features",
                     "developer_mode",
                     "usage",
+                    "concurrent_cloud_browsers_limit",
                     "credential"
                   ],
                   "type": "object"
