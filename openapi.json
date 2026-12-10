@@ -69,19 +69,19 @@
           }
         },
         "required": [
-          "api_grant",
-          "config",
-          "created_at",
-          "current_release",
           "id",
-          "image",
           "name",
           "owner",
-          "pending_decisions",
-          "release_count",
+          "image",
+          "current_release",
           "released_at",
+          "pending_decisions",
+          "created_at",
+          "updated_at",
+          "config",
+          "api_grant",
           "secrets",
-          "updated_at"
+          "release_count"
         ],
         "type": "object"
       },
@@ -167,23 +167,23 @@
           }
         },
         "required": [
-          "about",
-          "api_grant",
-          "archived_at",
-          "config_defaults",
-          "created_at",
-          "current_release",
-          "description",
           "id",
-          "install_count",
-          "manifest",
-          "name",
-          "owner",
-          "release_count",
-          "released_at",
           "slug",
+          "name",
+          "description",
+          "owner",
+          "visibility",
+          "current_release",
+          "released_at",
+          "archived_at",
+          "install_count",
+          "created_at",
           "updated_at",
-          "visibility"
+          "about",
+          "manifest",
+          "api_grant",
+          "config_defaults",
+          "release_count"
         ],
         "type": "object"
       },
@@ -373,19 +373,19 @@
           }
         },
         "required": [
-          "api_grant",
-          "asset_count",
-          "assets",
-          "config_defaults",
-          "created_at",
-          "current",
-          "deployed_by",
-          "manifest",
-          "migrations",
           "number",
+          "created_at",
+          "asset_count",
+          "current",
           "published_at",
+          "assets",
           "schema_sha",
-          "tools"
+          "migrations",
+          "manifest",
+          "tools",
+          "api_grant",
+          "config_defaults",
+          "deployed_by"
         ],
         "type": "object"
       },
@@ -724,6 +724,115 @@
         ],
         "type": "object"
       },
+      "BillingPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "type": "object"
+      },
+      "BillingStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "cancel_at": {
+            "description": "When the paid subscription ends, if it was cancelled. Null when no end is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "concurrent_cloud_browsers_limit": {
+            "description": "How many cloud browsers this account can have at the same time, as its plan sets. When all of them are in use, a new run stays queued until one is available. Null when the plan has no limit.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "open_browsers_limit": {
+            "description": "How many browsers this account can keep open at the same time, as its plan sets. When all of them are open, a request to open one more is refused until one closes. Null when the plan has no limit.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "plan": {
+            "$ref": "#/components/schemas/BillingPlan",
+            "description": "The plan of the account. Starter when the account has no paid subscription."
+          },
+          "project_members_limit": {
+            "description": "How many people the account can invite to each of its projects. Null when the plan has no limit.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BillingSubscriptionStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The state of the paid subscription. Null when the account has none."
+          },
+          "subscription_id": {
+            "description": "The ID of the paid subscription. Null when the account has none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trial_end": {
+            "description": "When the trial ends. Set only while `status` is `trialing`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PeriodUsage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "This period's usage and quotas, null when there is no active period."
+          }
+        },
+        "required": [
+          "plan",
+          "status",
+          "usage",
+          "project_members_limit",
+          "concurrent_cloud_browsers_limit",
+          "open_browsers_limit",
+          "cancel_at",
+          "trial_end",
+          "subscription_id"
+        ],
+        "type": "object"
+      },
+      "BillingSubscriptionStatus": {
+        "enum": [
+          "active",
+          "past_due",
+          "trialing"
+        ],
+        "type": "string"
+      },
       "BrowserStat": {
         "additionalProperties": false,
         "description": "The finished runs of one script version on one browser.",
@@ -858,19 +967,19 @@
           }
         },
         "required": [
-          "account",
-          "checked_at",
-          "country",
-          "created_at",
-          "host",
           "id",
-          "logged_in",
+          "host",
           "profile_id",
-          "region",
-          "subdomains",
-          "synced_at",
+          "account",
+          "created_at",
           "updated_at",
-          "used_at"
+          "synced_at",
+          "checked_at",
+          "logged_in",
+          "used_at",
+          "region",
+          "country",
+          "subdomains"
         ],
         "type": "object"
       },
@@ -1053,19 +1162,19 @@
           }
         },
         "required": [
-          "account",
-          "checked_at",
-          "country",
-          "created_at",
-          "host",
           "id",
-          "logged_in",
+          "host",
           "profile_id",
-          "region",
-          "subdomain_count",
-          "synced_at",
+          "account",
+          "created_at",
           "updated_at",
-          "used_at"
+          "synced_at",
+          "checked_at",
+          "logged_in",
+          "used_at",
+          "region",
+          "country",
+          "subdomain_count"
         ],
         "type": "object"
       },
@@ -1129,13 +1238,13 @@
           }
         },
         "required": [
-          "created_at",
-          "expires_at",
-          "host",
           "id",
-          "profile_id",
-          "start_url",
           "status",
+          "host",
+          "start_url",
+          "expires_at",
+          "profile_id",
+          "created_at",
           "url"
         ],
         "type": "object"
@@ -1405,6 +1514,8 @@
               "upstream_timeout",
               "device_not_found",
               "device_unreachable",
+              "phone_not_found",
+              "phone_offline",
               "args_invalid",
               "script_not_found",
               "feature_locked",
@@ -1455,6 +1566,8 @@
               "noncompliant": "The version breaks a rule of the authoring guide.",
               "not_draft": "Only a draft version can be changed or deleted.",
               "not_found": "The resource does not exist, or the credential cannot see it.",
+              "phone_not_found": "The phone does not exist, or it belongs to another account. Register the phone again from the app on the phone.",
+              "phone_offline": "The phone did not connect to Reduck in time. Open the app that connects it and make sure that it is available for cloud runs.",
               "rate_limited": "There were too many requests. Wait, then send the request again.",
               "release_not_published": "The upload of this release did not finish.",
               "request_timeout": "The request did not complete in the time it has. Send a smaller request.",
@@ -2033,6 +2146,28 @@
         ],
         "type": "object"
       },
+      "PaginatedResponsePhone": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Phone"
+            },
+            "type": "array"
+          },
+          "has_next_page": {
+            "type": "boolean"
+          },
+          "total_count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "has_next_page"
+        ],
+        "type": "object"
+      },
       "PaginatedResponseRun": {
         "additionalProperties": false,
         "properties": {
@@ -2145,6 +2280,56 @@
         ],
         "type": "object"
       },
+      "Phone": {
+        "additionalProperties": false,
+        "description": "A phone paired so that a cloud browser can send its traffic out through it.",
+        "properties": {
+          "cellular_only": {
+            "description": "\"Use mobile data only\" on the phone. False: sites see the IP address of the network the phone uses (Wi-Fi or mobile). True: they always see its mobile IP address.",
+            "type": "boolean"
+          },
+          "created_at": {
+            "description": "When the phone was paired (ISO 8601).",
+            "type": "string"
+          },
+          "id": {
+            "description": "The id of the phone. Give it as `phone_id` to a run or to a browser on a cloud browser.",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "description": "When the phone was last connected to Reduck (ISO 8601).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "The name shown for the phone.",
+            "type": "string"
+          },
+          "os": {
+            "enum": [
+              "android",
+              "ios"
+            ],
+            "type": "string"
+          },
+          "push_enabled": {
+            "description": "Whether Reduck can wake the phone for a run. An iPhone stays connected instead: always false.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "os",
+          "cellular_only",
+          "push_enabled",
+          "last_seen_at",
+          "created_at"
+        ],
+        "type": "object"
+      },
       "Quota": {
         "additionalProperties": false,
         "properties": {
@@ -2162,16 +2347,6 @@
           "used",
           "limit"
         ],
-        "type": "object"
-      },
-      "Recordstringstring": {
-        "additionalProperties": {
-          "type": "string"
-        },
-        "type": "object"
-      },
-      "Recordstringunknown": {
-        "additionalProperties": {},
         "type": "object"
       },
       "Run": {
@@ -2473,7 +2648,8 @@
             "type": "boolean"
           },
           "args": {
-            "$ref": "#/components/schemas/Recordstringunknown"
+            "additionalProperties": {},
+            "type": "object"
           },
           "args_error": {
             "description": "Only when the list was asked for a `version_id` of this script: why the input schema of that version refuses the args of this eval, or null when it takes them. A version is not promoted while an active eval has one.",
@@ -2623,11 +2799,11 @@
           }
         },
         "required": [
-          "content",
+          "version_number",
+          "note",
           "created_at",
           "latest",
-          "note",
-          "version_number"
+          "content"
         ],
         "type": "object"
       },
@@ -2770,23 +2946,23 @@
           }
         },
         "required": [
-          "archived_at",
-          "author",
-          "avg_time_ms",
-          "created_at",
-          "current_version",
-          "current_version_id",
-          "description",
-          "execution_count",
-          "host",
           "id",
-          "last_run_at",
           "name",
           "slug",
-          "success_rate",
+          "host",
+          "description",
+          "visibility",
+          "current_version_id",
+          "archived_at",
+          "created_at",
           "updated_at",
+          "author",
+          "execution_count",
+          "last_run_at",
+          "success_rate",
+          "avg_time_ms",
           "version_count",
-          "visibility"
+          "current_version"
         ],
         "type": "object"
       },
@@ -2896,22 +3072,22 @@
           }
         },
         "required": [
-          "avg_time_ms",
-          "created_at",
-          "created_by",
-          "draft",
-          "execution_count",
           "id",
-          "input_schema",
-          "language",
-          "last_run_at",
-          "logged_in",
-          "output_schema",
-          "parent_version_id",
           "script_id",
+          "version_number",
+          "parent_version_id",
+          "language",
+          "logged_in",
           "side_effects",
+          "draft",
+          "created_by",
+          "created_at",
+          "execution_count",
+          "last_run_at",
           "success_rate",
-          "version_number"
+          "avg_time_ms",
+          "input_schema",
+          "output_schema"
         ],
         "type": "object"
       },
@@ -3101,23 +3277,23 @@
           }
         },
         "required": [
-          "archived_at",
-          "author",
-          "avg_time_ms",
-          "created_at",
-          "current_version",
-          "current_version_id",
-          "description",
-          "execution_count",
-          "host",
           "id",
-          "last_run_at",
           "name",
           "slug",
-          "success_rate",
+          "host",
+          "description",
+          "visibility",
+          "current_version_id",
+          "archived_at",
+          "created_at",
           "updated_at",
+          "author",
+          "execution_count",
+          "last_run_at",
+          "success_rate",
+          "avg_time_ms",
           "version_count",
-          "visibility"
+          "current_version"
         ],
         "type": "object"
       },
@@ -4758,7 +4934,10 @@
                         "additionalProperties": false,
                         "properties": {
                           "headers": {
-                            "$ref": "#/components/schemas/Recordstringstring"
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "type": "object"
                           },
                           "name": {
                             "type": "string"
@@ -7067,6 +7246,83 @@
         "summary": "List app updates"
       }
     },
+    "/api/billing": {
+      "get": {
+        "description": "Read the plan of your account, its usage in this period, and the limits the plan sets.",
+        "operationId": "getBilling",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingStatus"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            401
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            403
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "profile"
+            ]
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Get billing"
+      }
+    },
     "/api/browsers": {
       "get": {
         "description": "List the browsers that you opened and that are still open: cloud browsers, and your own browsers on paired devices.",
@@ -7274,6 +7530,12 @@
                     },
                     "type": "array"
                   },
+                  "phone_id": {
+                    "description": "A phone of the account (see GET /api/phones). The cloud browser sends its traffic through this phone, so the sites see the IP address of the phone. Cloud browser only. Do not give `country` with it.",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
                   "profile_id": {
                     "description": "The profile that `hosts` loads the Auth session cookies from.",
                     "format": "uuid",
@@ -7392,6 +7654,12 @@
                     },
                     {
                       "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "feature_locked"
+                          ]
+                        },
                         "status": {
                           "enum": [
                             403
@@ -7404,7 +7672,7 @@
                 }
               }
             },
-            "description": "Your plan has no cloud browser time left, or no residential proxy for `country`. Or, your token does not hold \"device:read\", which a browser on a paired device needs."
+            "description": "Your plan has no cloud browser time left, or no residential proxy for `country`. Or, your token does not hold \"device:read\", which a browser on a paired device needs. Or, your account does not have Phones, which `phone_id` needs (code `feature_locked`)."
           },
           "404": {
             "content": {
@@ -7416,6 +7684,12 @@
                     },
                     {
                       "properties": {
+                        "code": {
+                          "enum": [
+                            "not_found",
+                            "phone_not_found"
+                          ]
+                        },
                         "status": {
                           "enum": [
                             404
@@ -7428,7 +7702,7 @@
                 }
               }
             },
-            "description": "The device or the profile does not exist, or you cannot use it."
+            "description": "The device, the profile or the phone in `phone_id` does not exist, or you cannot use it."
           },
           "409": {
             "content": {
@@ -7442,7 +7716,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "conflict"
+                            "conflict",
+                            "phone_offline"
                           ]
                         },
                         "status": {
@@ -7457,7 +7732,7 @@
                 }
               }
             },
-            "description": "With the `device` browser, you have more than one paired device: give `device_id`. Or, the device cannot open a browser now: it is not connected."
+            "description": "With the `device` browser, you have more than one paired device: give `device_id`. Or, the device cannot open a browser now: it is not connected. Or, the phone in `phone_id` did not connect to Reduck in time (code `phone_offline`): no browser opens, so you can send the request again without `phone_id`."
           },
           "429": {
             "content": {
@@ -10843,13 +11118,13 @@
                   },
                   "required": [
                     "import_enabled",
-                    "profile_id",
-                    "site_count",
+                    "synced_at",
                     "sync_error",
                     "sync_error_at",
-                    "sync_requested_at",
                     "sync_state",
-                    "synced_at"
+                    "sync_requested_at",
+                    "profile_id",
+                    "site_count"
                   ],
                   "type": "object"
                 }
@@ -11042,6 +11317,14 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "concurrent_cloud_browsers_limit": {
+                      "deprecated": true,
+                      "description": "Deprecated: read `concurrent_cloud_browsers_limit` from GET /api/billing. How many cloud browsers this account can have at the same time, as its plan sets. Null when the plan has no limit.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "credential": {
                       "additionalProperties": false,
                       "description": "The credential this call was made with.",
@@ -11083,7 +11366,8 @@
                       "items": {
                         "enum": [
                           "flock_apps",
-                          "reduck_backend"
+                          "reduck_backend",
+                          "phones"
                         ],
                         "type": "string"
                       },
@@ -11142,7 +11426,8 @@
                           "type": "null"
                         }
                       ],
-                      "description": "This period's usage and quotas, null when there is no active period."
+                      "deprecated": true,
+                      "description": "Deprecated: read `usage` from GET /api/billing. This period's usage and quotas, null when there is no active period."
                     }
                   },
                   "required": [
@@ -11155,6 +11440,7 @@
                     "experimental_features",
                     "developer_mode",
                     "usage",
+                    "concurrent_cloud_browsers_limit",
                     "credential"
                   ],
                   "type": "object"
@@ -11223,6 +11509,614 @@
           }
         ],
         "summary": "Get me"
+      }
+    },
+    "/api/phones": {
+      "get": {
+        "description": "List the phones that are paired to your account, the first paired first. Give the id of a phone as `phone_id` to a run or to a browser on a cloud browser. The sites then see the IP address of that phone.",
+        "operationId": "listPhones",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponsePhone"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            401
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "feature_locked"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            403
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "device:read"
+            ]
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List phones"
+      },
+      "post": {
+        "description": "Pair the phone that your app runs on to the signed-in account, or pair again a phone that your app paired before. The app on the phone calls it: the Reduck mobile app, or an app that uses the Reduck library for Expo.",
+        "operationId": "registerPhone",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "description": "The name shown for the phone. With `phone_id`, the phone keeps its name: change it with PATCH /api/phones/{phone_id}.",
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "os": {
+                    "description": "The system of the phone.",
+                    "enum": [
+                      "android",
+                      "ios"
+                    ],
+                    "type": "string"
+                  },
+                  "phone_id": {
+                    "description": "The id that your app got when it paired this phone before. Without it, Reduck pairs a new phone.",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "os"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Phone"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Phone"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            401
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "feature_locked"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            403
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Your account does not have Phones (code `feature_locked`). Or, a browser's session signs the request: sign it with the token of the phone's own sign-in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "not_found",
+                            "phone_not_found"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            404
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "No phone with this `phone_id` is paired to your account."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "device:write"
+            ]
+          }
+        ],
+        "summary": "Register phone"
+      }
+    },
+    "/api/phones/{phone_id}": {
+      "delete": {
+        "description": "Remove a phone. Its sign-in ends, and no run can use it again.",
+        "operationId": "deletePhone",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "phone_id",
+            "required": true,
+            "schema": {
+              "description": "The id of one of your phones, from GET /api/phones.",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            401
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            403
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "not_found",
+                            "phone_not_found"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            404
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "No phone with this id is paired to your account."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "device:write"
+            ]
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Delete phone"
+      },
+      "patch": {
+        "description": "Update one of your phones.",
+        "operationId": "updatePhone",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "phone_id",
+            "required": true,
+            "schema": {
+              "description": "The id of one of your phones, from GET /api/phones.",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "cellular_only": {
+                    "description": "True: the sites always see the mobile IP address of the phone, also when it is on Wi-Fi. False: they see the IP address of the network that the phone uses.",
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "description": "The name shown for the phone.",
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "push_token": {
+                    "anyOf": [
+                      {
+                        "maxLength": 4096,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The Firebase installation ID of the app on the phone: Reduck sends it a push to wake the phone for a run. The app on the phone sets it. Null: Reduck does not wake the phone."
+                  }
+                },
+                "required": [],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            401
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "feature_locked"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            403
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "not_found",
+                            "phone_not_found"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            404
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "No phone with this id is paired to your account."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "device:write"
+            ]
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Update phone"
       }
     },
     "/api/ping": {
@@ -11441,6 +12335,12 @@
                       "type": "string"
                     },
                     "type": "object"
+                  },
+                  "phone_id": {
+                    "description": "A phone of the account (see GET /api/phones). The cloud browser sends its traffic through this phone, so the sites see the IP address of the phone. Cloud browser only. Do not give `country` with it.",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
                   },
                   "profile_id": {
                     "description": "The profile to use for a `loggedIn` script on a cloud browser.",
@@ -11673,6 +12573,12 @@
                     },
                     {
                       "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "feature_locked"
+                          ]
+                        },
                         "status": {
                           "enum": [
                             403
@@ -11685,7 +12591,7 @@
                 }
               }
             },
-            "description": "Your plan has no runs or no cloud browser time left. Or, you cannot run a version that you gave. Or, your token does not hold \"device:read\", which a run on a paired device needs."
+            "description": "Your plan has no runs or no cloud browser time left. Or, you cannot run a version that you gave. Or, your token does not hold \"device:read\", which a run on a paired device needs. Or, your account does not have Phones, which `phone_id` needs (code `feature_locked`)."
           },
           "404": {
             "content": {
@@ -11700,6 +12606,7 @@
                         "code": {
                           "enum": [
                             "not_found",
+                            "phone_not_found",
                             "script_not_found"
                           ]
                         },
@@ -11718,7 +12625,7 @@
                 }
               }
             },
-            "description": "A script, a version or the device does not exist, or you cannot use it."
+            "description": "A script, a version, the device or the phone in `phone_id` does not exist, or you cannot use it."
           },
           "409": {
             "content": {
@@ -11730,6 +12637,12 @@
                     },
                     {
                       "properties": {
+                        "code": {
+                          "enum": [
+                            "conflict",
+                            "phone_offline"
+                          ]
+                        },
                         "status": {
                           "enum": [
                             409
@@ -11742,7 +12655,7 @@
                 }
               }
             },
-            "description": "A script is archived, or the device cannot run it now: it is not connected, or you have more than one device of this kind."
+            "description": "A script is archived, or the device cannot run it now: it is not connected, or you have more than one device of this kind. Or, the phone in `phone_id` did not connect to Reduck in time (code `phone_offline`): no run starts, so you can send the request again without `phone_id`."
           },
           "429": {
             "content": {
@@ -12039,8 +12952,11 @@
                       "type": "string"
                     },
                     "upload_headers": {
-                      "$ref": "#/components/schemas/Recordstringstring",
-                      "description": "The headers that the PUT must send, exactly as given."
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "The headers that the PUT must send, exactly as given.",
+                      "type": "object"
                     },
                     "upload_url": {
                       "description": "Where to upload the bytes of the file, with a PUT, before `expires_at`.",
@@ -14298,11 +15214,11 @@
                     }
                   },
                   "required": [
-                    "content",
+                    "version_number",
+                    "note",
                     "created_at",
                     "latest",
-                    "note",
-                    "version_number",
+                    "content",
                     "warnings"
                   ],
                   "type": "object"
@@ -14597,11 +15513,11 @@
                     }
                   },
                   "required": [
-                    "content",
+                    "version_number",
+                    "note",
                     "created_at",
                     "latest",
-                    "note",
-                    "version_number"
+                    "content"
                   ],
                   "type": "object"
                 }
@@ -14771,13 +15687,13 @@
                     }
                   },
                   "required": [
-                    "content",
+                    "version_number",
+                    "note",
                     "created_at",
                     "latest",
-                    "note",
-                    "previous_version",
-                    "version_number",
-                    "warnings"
+                    "content",
+                    "warnings",
+                    "previous_version"
                   ],
                   "type": "object"
                 }
@@ -15918,7 +16834,8 @@
                             "type": "boolean"
                           },
                           "args": {
-                            "$ref": "#/components/schemas/Recordstringunknown"
+                            "additionalProperties": {},
+                            "type": "object"
                           },
                           "args_error": {
                             "description": "Only when the list was asked for a `version_id` of this script: why the input schema of that version refuses the args of this eval, or null when it takes them. A version is not promoted while an active eval has one.",
@@ -15984,18 +16901,18 @@
                           }
                         },
                         "required": [
-                          "active",
+                          "id",
                           "args",
                           "browser",
-                          "country",
-                          "created",
-                          "created_at",
-                          "expect_error",
-                          "id",
-                          "latest",
-                          "note",
                           "region",
-                          "validation_code"
+                          "country",
+                          "validation_code",
+                          "expect_error",
+                          "note",
+                          "active",
+                          "created_at",
+                          "latest",
+                          "created"
                         ],
                         "type": "object"
                       },
@@ -17270,6 +18187,12 @@
                     },
                     "type": "object"
                   },
+                  "phone_id": {
+                    "description": "A phone of the account (see GET /api/phones). The cloud browser sends its traffic through this phone, so the sites see the IP address of the phone. Cloud browser only. Do not give `country` with it.",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
                   "profile_id": {
                     "description": "The profile to use for a `loggedIn` script on a cloud browser.",
                     "format": "uuid",
@@ -17389,6 +18312,12 @@
                     },
                     {
                       "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "feature_locked"
+                          ]
+                        },
                         "status": {
                           "enum": [
                             403
@@ -17401,7 +18330,7 @@
                 }
               }
             },
-            "description": "Your plan has no runs or no cloud browser time left. Or, you cannot run this version of the script. Or, your token does not hold \"device:read\", which a run on a paired device needs."
+            "description": "Your plan has no runs or no cloud browser time left. Or, you cannot run this version of the script. Or, your token does not hold \"device:read\", which a run on a paired device needs. Or, your account does not have Phones, which `phone_id` needs (code `feature_locked`)."
           },
           "404": {
             "content": {
@@ -17416,6 +18345,7 @@
                         "code": {
                           "enum": [
                             "not_found",
+                            "phone_not_found",
                             "script_not_found"
                           ]
                         },
@@ -17434,7 +18364,7 @@
                 }
               }
             },
-            "description": "The script, its version or the device does not exist, or you cannot use it."
+            "description": "The script, its version, the device or the phone in `phone_id` does not exist, or you cannot use it."
           },
           "409": {
             "content": {
@@ -17446,6 +18376,12 @@
                     },
                     {
                       "properties": {
+                        "code": {
+                          "enum": [
+                            "conflict",
+                            "phone_offline"
+                          ]
+                        },
                         "status": {
                           "enum": [
                             409
@@ -17458,7 +18394,7 @@
                 }
               }
             },
-            "description": "The script is archived, or the device cannot run it now: it is not connected, or you have more than one device of this kind."
+            "description": "The script is archived, or the device cannot run it now: it is not connected, or you have more than one device of this kind. Or, the phone in `phone_id` did not connect to Reduck in time (code `phone_offline`): no run starts, so you can send the request again without `phone_id`."
           },
           "429": {
             "content": {
@@ -18487,23 +19423,23 @@
                     }
                   },
                   "required": [
-                    "avg_time_ms",
-                    "created_at",
-                    "created_by",
-                    "diff",
-                    "draft",
-                    "execution_count",
                     "id",
-                    "input_schema",
-                    "language",
-                    "last_run_at",
-                    "logged_in",
-                    "output_schema",
-                    "parent_version_id",
                     "script_id",
+                    "version_number",
+                    "parent_version_id",
+                    "language",
+                    "logged_in",
                     "side_effects",
+                    "draft",
+                    "created_by",
+                    "created_at",
+                    "execution_count",
+                    "last_run_at",
                     "success_rate",
-                    "version_number"
+                    "avg_time_ms",
+                    "input_schema",
+                    "output_schema",
+                    "diff"
                   ],
                   "type": "object"
                 }
@@ -19202,23 +20138,23 @@
                     }
                   },
                   "required": [
-                    "avg_time_ms",
-                    "created_at",
-                    "created_by",
-                    "diff",
-                    "draft",
-                    "execution_count",
                     "id",
-                    "input_schema",
-                    "language",
-                    "last_run_at",
-                    "logged_in",
-                    "output_schema",
-                    "parent_version_id",
                     "script_id",
+                    "version_number",
+                    "parent_version_id",
+                    "language",
+                    "logged_in",
                     "side_effects",
+                    "draft",
+                    "created_by",
+                    "created_at",
+                    "execution_count",
+                    "last_run_at",
                     "success_rate",
-                    "version_number"
+                    "avg_time_ms",
+                    "input_schema",
+                    "output_schema",
+                    "diff"
                   ],
                   "type": "object"
                 }
@@ -19579,22 +20515,22 @@
                     }
                   },
                   "required": [
-                    "avg_time_ms",
-                    "created_at",
-                    "created_by",
-                    "draft",
-                    "execution_count",
                     "id",
-                    "input_schema",
-                    "language",
-                    "last_run_at",
-                    "logged_in",
-                    "output_schema",
-                    "parent_version_id",
                     "script_id",
-                    "side_effects",
-                    "success_rate",
                     "version_number",
+                    "parent_version_id",
+                    "language",
+                    "logged_in",
+                    "side_effects",
+                    "draft",
+                    "created_by",
+                    "created_at",
+                    "execution_count",
+                    "last_run_at",
+                    "success_rate",
+                    "avg_time_ms",
+                    "input_schema",
+                    "output_schema",
                     "warnings"
                   ],
                   "type": "object"
