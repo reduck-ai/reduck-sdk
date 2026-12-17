@@ -1,6 +1,13 @@
 {
   "components": {
     "schemas": {
+      "ApiVersion": {
+        "description": "An API version: the date of a change to the API.",
+        "enum": [
+          "2026-12-11"
+        ],
+        "type": "string"
+      },
       "App": {
         "additionalProperties": false,
         "properties": {
@@ -69,19 +76,19 @@
           }
         },
         "required": [
-          "api_grant",
-          "config",
-          "created_at",
-          "current_release",
           "id",
-          "image",
           "name",
           "owner",
-          "pending_decisions",
-          "release_count",
+          "image",
+          "current_release",
           "released_at",
+          "pending_decisions",
+          "created_at",
+          "updated_at",
+          "config",
+          "api_grant",
           "secrets",
-          "updated_at"
+          "release_count"
         ],
         "type": "object"
       },
@@ -167,23 +174,23 @@
           }
         },
         "required": [
-          "about",
-          "api_grant",
-          "archived_at",
-          "config_defaults",
-          "created_at",
-          "current_release",
-          "description",
           "id",
-          "install_count",
-          "manifest",
-          "name",
-          "owner",
-          "release_count",
-          "released_at",
           "slug",
+          "name",
+          "description",
+          "owner",
+          "visibility",
+          "current_release",
+          "released_at",
+          "archived_at",
+          "install_count",
+          "created_at",
           "updated_at",
-          "visibility"
+          "about",
+          "manifest",
+          "api_grant",
+          "config_defaults",
+          "release_count"
         ],
         "type": "object"
       },
@@ -373,19 +380,19 @@
           }
         },
         "required": [
-          "api_grant",
-          "asset_count",
-          "assets",
-          "config_defaults",
-          "created_at",
-          "current",
-          "deployed_by",
-          "manifest",
-          "migrations",
           "number",
+          "created_at",
+          "asset_count",
+          "current",
           "published_at",
+          "assets",
           "schema_sha",
-          "tools"
+          "migrations",
+          "manifest",
+          "tools",
+          "api_grant",
+          "config_defaults",
+          "deployed_by"
         ],
         "type": "object"
       },
@@ -724,6 +731,233 @@
         ],
         "type": "object"
       },
+      "BillingPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "type": "object"
+      },
+      "BillingStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "cancel_at": {
+            "description": "When the paid subscription ends, if it was cancelled. Null when no end is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "concurrent_cloud_browsers_limit": {
+            "description": "How many cloud browsers this account can have at the same time, as its plan sets. When all of them are in use, a new run stays queued until one is available. Null when the plan has no limit.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "open_browsers_limit": {
+            "description": "How many browsers this account can keep open at the same time, as its plan sets. When all of them are open, a request to open one more is refused until one closes. Null when the plan has no limit.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "plan": {
+            "$ref": "#/components/schemas/BillingPlan",
+            "description": "The plan of the account. Starter when the account has no paid subscription."
+          },
+          "project_members_limit": {
+            "description": "How many people the account can invite to each of its projects. Null when the plan has no limit.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BillingSubscriptionStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The state of the paid subscription. Null when the account has none."
+          },
+          "subscription_id": {
+            "description": "The ID of the paid subscription. Null when the account has none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trial_end": {
+            "description": "When the trial ends. Set only while `status` is `trialing`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PeriodUsage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "This period's usage and quotas, null when there is no active period."
+          }
+        },
+        "required": [
+          "plan",
+          "status",
+          "usage",
+          "project_members_limit",
+          "concurrent_cloud_browsers_limit",
+          "open_browsers_limit",
+          "cancel_at",
+          "trial_end",
+          "subscription_id"
+        ],
+        "type": "object"
+      },
+      "BillingSubscriptionStatus": {
+        "enum": [
+          "active",
+          "past_due",
+          "trialing"
+        ],
+        "type": "string"
+      },
+      "BrowserDevice": {
+        "additionalProperties": false,
+        "properties": {
+          "belongs_to": {
+            "description": "Whose device it is. `you`: your own device, which you paired or signed in on. `your_user`: a device of a user of your app, which your backend registered with your API key.",
+            "enum": [
+              "you",
+              "your_user"
+            ],
+            "type": "string"
+          },
+          "browser": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "concurrency_budget": {
+            "type": "number"
+          },
+          "cookies": {
+            "$ref": "#/components/schemas/DeviceCookiesStatus"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "extension_version": {
+            "description": "The extension version the device's heartbeat reports. Only an extension with a heartbeat sends one, and that heartbeat is what gives the device a new push address once the old one is refused: NULL means an extension too old to recover from that on its own.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file_access": {
+            "description": "Whether the extension may read files on this computer: its \"Allow access to file URLs\" option in chrome://extensions. A script can attach a file from the reduck folder on the Desktop only when this is true. The heartbeat keeps it current. NULL = the extension did not report it yet.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "heartbeat_min": {
+            "description": "Minutes between two heartbeats of a device that has one: what the app asks every extension for, read by whoever judges how long a silence means the device's profile is closed.",
+            "type": "number"
+          },
+          "id": {
+            "description": "The id of the device. Give it as `device_id` to run on a browser device, or as `proxy_device_id` to send the traffic of a cloud browser through a device that has Proxy on.",
+            "type": "string"
+          },
+          "kind": {
+            "const": "browser",
+            "description": "A browser with the Reduck extension or your app's extension.",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "description": "When the device was last connected to Reduck (ISO 8601). NULL = the device has not reported since Reduck started recording it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "The name shown for the device.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "os": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "proxy_availability": {
+            "anyOf": [
+              {
+                "enum": [
+                  "always",
+                  "off",
+                  "on_start"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the device can carry the traffic of a cloud browser, as its app last set it: `always`, `on_start` (only after its app starts it, for a short time) or `off` (a run through it fails at once). Null: the app does not tell."
+          },
+          "proxy_enabled": {
+            "description": "Whether Proxy is on: a cloud browser can send its traffic through the device, so that the sites see the IP address of the device.",
+            "type": "boolean"
+          },
+          "reachable": {
+            "description": "Whether a wake can be attempted: the device has a Web Push subscription we have not been told is gone. NOT a statement that the browser is running — a push to a closed Chrome is accepted and queued, so this stays true until the subscription is revoked (extension removed, site data cleared, push-service expiry). A run on a device that is `reachable` but shut fails when its browser never answers CDP.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "belongs_to",
+          "proxy_enabled",
+          "proxy_availability",
+          "created_at",
+          "last_seen_at",
+          "kind",
+          "browser",
+          "os",
+          "file_access",
+          "reachable",
+          "concurrency_budget",
+          "extension_version",
+          "heartbeat_min",
+          "cookies"
+        ],
+        "type": "object"
+      },
       "BrowserStat": {
         "additionalProperties": false,
         "description": "The finished runs of one script version on one browser.",
@@ -731,6 +965,17 @@
           "browser": {
             "$ref": "#/components/schemas/RunBrowser",
             "description": "`device` for your browser on a paired device, `cloud` for a cloud browser."
+          },
+          "cloud_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CloudKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`standard`, or `stealth` for the sites that block a standard cloud browser. Null for your browser."
           },
           "country": {
             "description": "The country of the residential proxy (ISO code, such as `US`). Empty when the cloud browser uses no proxy. Null when `region` is null.",
@@ -740,7 +985,7 @@
             ]
           },
           "region": {
-            "description": "The region of the cloud browser. Null for your browser, and for a run that failed before its cloud browser started.",
+            "description": "The region of a standard cloud browser. Null for any other browser, and for a run that failed before its browser started.",
             "type": [
               "string",
               "null"
@@ -757,6 +1002,7 @@
         },
         "required": [
           "browser",
+          "cloud_kind",
           "region",
           "country",
           "total",
@@ -771,6 +1017,13 @@
           "mcp",
           "n8n",
           "rest"
+        ],
+        "type": "string"
+      },
+      "CloudKind": {
+        "enum": [
+          "standard",
+          "stealth"
         ],
         "type": "string"
       },
@@ -858,19 +1111,19 @@
           }
         },
         "required": [
-          "account",
-          "checked_at",
-          "country",
-          "created_at",
-          "host",
           "id",
-          "logged_in",
+          "host",
           "profile_id",
-          "region",
-          "subdomains",
-          "synced_at",
+          "account",
+          "created_at",
           "updated_at",
-          "used_at"
+          "synced_at",
+          "checked_at",
+          "logged_in",
+          "used_at",
+          "region",
+          "country",
+          "subdomains"
         ],
         "type": "object"
       },
@@ -1053,19 +1306,19 @@
           }
         },
         "required": [
-          "account",
-          "checked_at",
-          "country",
-          "created_at",
-          "host",
           "id",
-          "logged_in",
+          "host",
           "profile_id",
-          "region",
-          "subdomain_count",
-          "synced_at",
+          "account",
+          "created_at",
           "updated_at",
-          "used_at"
+          "synced_at",
+          "checked_at",
+          "logged_in",
+          "used_at",
+          "region",
+          "country",
+          "subdomain_count"
         ],
         "type": "object"
       },
@@ -1129,13 +1382,13 @@
           }
         },
         "required": [
-          "created_at",
-          "expires_at",
-          "host",
           "id",
-          "profile_id",
-          "start_url",
           "status",
+          "host",
+          "start_url",
+          "expires_at",
+          "profile_id",
+          "created_at",
           "url"
         ],
         "type": "object"
@@ -1151,83 +1404,15 @@
         "type": "string"
       },
       "Device": {
-        "additionalProperties": false,
-        "properties": {
-          "browser": {
-            "type": [
-              "string",
-              "null"
-            ]
+        "description": "A device of your account: a browser with the Reduck extension, or a phone. `kind` says which, and which fields it has.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BrowserDevice"
           },
-          "concurrency_budget": {
-            "type": "number"
-          },
-          "cookies": {
-            "$ref": "#/components/schemas/DeviceCookiesStatus"
-          },
-          "created_at": {
-            "type": "string"
-          },
-          "extension_version": {
-            "description": "The extension version the device's heartbeat reports. Only an extension with a heartbeat sends one, and that heartbeat is what gives the device a new push address once the old one is refused: NULL means an extension too old to recover from that on its own.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "file_access": {
-            "description": "Whether the extension may read files on this computer: its \"Allow access to file URLs\" option in chrome://extensions. A script can attach a file from the reduck folder on the Desktop only when this is true. The heartbeat keeps it current. NULL = the extension did not report it yet.",
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "heartbeat_min": {
-            "description": "Minutes between two heartbeats of a device that has one: what the app asks every extension for, read by whoever judges how long a silence means the device's profile is closed.",
-            "type": "number"
-          },
-          "id": {
-            "type": "string"
-          },
-          "last_seen_at": {
-            "description": "When the device last said anything to Reduck (ISO 8601): the extension's heartbeat, a pong, a registration or a push subscription. The heartbeat runs every few minutes while the device's Chrome profile is open, so an old value means that profile is closed, asleep or offline. NULL = the device has not reported since Reduck started recording it.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "name": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "os": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "reachable": {
-            "description": "Whether a wake can be attempted: the device has a Web Push subscription we have not been told is gone. NOT a statement that the browser is running — a push to a closed Chrome is accepted and queued, so this stays true until the subscription is revoked (extension removed, site data cleared, push-service expiry). A run on a device that is `reachable` but shut fails when its browser never answers CDP.",
-            "type": "boolean"
+          {
+            "$ref": "#/components/schemas/PhoneDevice"
           }
-        },
-        "required": [
-          "id",
-          "name",
-          "browser",
-          "os",
-          "file_access",
-          "reachable",
-          "created_at",
-          "concurrency_budget",
-          "last_seen_at",
-          "extension_version",
-          "heartbeat_min",
-          "cookies"
-        ],
-        "type": "object"
+        ]
       },
       "DeviceCookieSyncError": {
         "enum": [
@@ -1381,6 +1566,24 @@
         ],
         "type": "object"
       },
+      "DeviceToken": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_at": {
+            "description": "When the token stops working (ISO 8601).",
+            "type": "string"
+          },
+          "token": {
+            "description": "Connects this device, and only this device, to Reduck.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "expires_at"
+        ],
+        "type": "object"
+      },
       "ErrorResponse": {
         "properties": {
           "code": {
@@ -1405,6 +1608,8 @@
               "upstream_timeout",
               "device_not_found",
               "device_unreachable",
+              "proxy_off",
+              "proxy_device_offline",
               "args_invalid",
               "script_not_found",
               "feature_locked",
@@ -1434,7 +1639,7 @@
               "conflict": "The request conflicts with the current state of the resource.",
               "content_too_large": "The request body is larger than this endpoint accepts.",
               "dependency_failed": "A service that the request needs refused it. The message gives its answer.",
-              "device_not_found": "The device does not exist, or it belongs to another account. A browser that holds this device must pair again.",
+              "device_not_found": "The device does not exist, or it belongs to another account. A browser that holds this device must pair again, and a phone must be registered again.",
               "device_unreachable": "Reduck cannot reach the device: its browser is closed, or the extension is not running. Open the browser, then try again.",
               "draft_changed": "The draft changed during the check. Send the request again.",
               "empty_patch": "The patch changes nothing.",
@@ -1455,6 +1660,8 @@
               "noncompliant": "The version breaks a rule of the authoring guide.",
               "not_draft": "Only a draft version can be changed or deleted.",
               "not_found": "The resource does not exist, or the credential cannot see it.",
+              "proxy_device_offline": "The device in `proxy_device_id` did not connect to Reduck in time. Open the app that connects it, or send the request again without `proxy_device_id`.",
+              "proxy_off": "Proxy is off on the device in `proxy_device_id`. Turn it on in the settings of the device, or send the request again without `proxy_device_id`.",
               "rate_limited": "There were too many requests. Wait, then send the request again.",
               "release_not_published": "The upload of this release did not finish.",
               "request_timeout": "The request did not complete in the time it has. Send a smaller request.",
@@ -1812,6 +2019,17 @@
             "description": "True while a run uses the browser. Until the run ends, the browser refuses another run.",
             "type": "boolean"
           },
+          "cloud_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CloudKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The kind of cloud browser: `standard`, or `stealth` for the sites that block a standard one. Null for a browser on a device."
+          },
           "created_at": {
             "description": "When the browser opened, in ISO 8601.",
             "type": "string"
@@ -1830,6 +2048,7 @@
         },
         "required": [
           "browser_id",
+          "cloud_kind",
           "device_id",
           "busy",
           "created_at",
@@ -2145,6 +2364,94 @@
         ],
         "type": "object"
       },
+      "PhoneDevice": {
+        "additionalProperties": false,
+        "properties": {
+          "belongs_to": {
+            "description": "Whose device it is. `you`: your own device, which you paired or signed in on. `your_user`: a device of a user of your app, which your backend registered with your API key.",
+            "enum": [
+              "you",
+              "your_user"
+            ],
+            "type": "string"
+          },
+          "cellular_only": {
+            "description": "\"Use mobile data only\" on the phone. False: sites see the IP address of the network the phone uses (Wi-Fi or mobile). True: they always see its mobile IP address.",
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "description": "The id of the device. Give it as `device_id` to run on a browser device, or as `proxy_device_id` to send the traffic of a cloud browser through a device that has Proxy on.",
+            "type": "string"
+          },
+          "kind": {
+            "const": "phone",
+            "description": "A phone with the Reduck mobile app, or your app.",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "description": "When the device was last connected to Reduck (ISO 8601). NULL = the device has not reported since Reduck started recording it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "The name shown for the device.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "os": {
+            "enum": [
+              "android",
+              "ios"
+            ],
+            "type": "string"
+          },
+          "proxy_availability": {
+            "anyOf": [
+              {
+                "enum": [
+                  "always",
+                  "off",
+                  "on_start"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the device can carry the traffic of a cloud browser, as its app last set it: `always`, `on_start` (only after its app starts it, for a short time) or `off` (a run through it fails at once). Null: the app does not tell."
+          },
+          "proxy_enabled": {
+            "description": "Whether Proxy is on: a cloud browser can send its traffic through the device, so that the sites see the IP address of the device.",
+            "type": "boolean"
+          },
+          "push_enabled": {
+            "description": "Whether Reduck can wake the phone for a cloud browser. An iPhone stays connected instead: always false.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "belongs_to",
+          "proxy_enabled",
+          "proxy_availability",
+          "created_at",
+          "last_seen_at",
+          "kind",
+          "os",
+          "cellular_only",
+          "push_enabled"
+        ],
+        "type": "object"
+      },
       "Quota": {
         "additionalProperties": false,
         "properties": {
@@ -2164,14 +2471,253 @@
         ],
         "type": "object"
       },
-      "Recordstringstring": {
-        "additionalProperties": {
-          "type": "string"
+      "RegisteredBrowser": {
+        "additionalProperties": false,
+        "description": "A browser that was registered, with what it needs to connect.",
+        "properties": {
+          "belongs_to": {
+            "description": "Whose device it is. `you`: your own device, which you paired or signed in on. `your_user`: a device of a user of your app, which your backend registered with your API key.",
+            "enum": [
+              "you",
+              "your_user"
+            ],
+            "type": "string"
+          },
+          "browser": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "concurrency_budget": {
+            "type": "number"
+          },
+          "connect_url": {
+            "description": "The address that the device connects to.",
+            "type": "string"
+          },
+          "cookies": {
+            "$ref": "#/components/schemas/DeviceCookiesStatus"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "extension_version": {
+            "description": "The extension version the device's heartbeat reports. Only an extension with a heartbeat sends one, and that heartbeat is what gives the device a new push address once the old one is refused: NULL means an extension too old to recover from that on its own.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file_access": {
+            "description": "Whether the extension may read files on this computer: its \"Allow access to file URLs\" option in chrome://extensions. A script can attach a file from the reduck folder on the Desktop only when this is true. The heartbeat keeps it current. NULL = the extension did not report it yet.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "heartbeat_min": {
+            "description": "Minutes between two heartbeats of a device that has one: what the app asks every extension for, read by whoever judges how long a silence means the device's profile is closed.",
+            "type": "number"
+          },
+          "id": {
+            "description": "The id of the device. Give it as `device_id` to run on a browser device, or as `proxy_device_id` to send the traffic of a cloud browser through a device that has Proxy on.",
+            "type": "string"
+          },
+          "kind": {
+            "const": "browser",
+            "description": "A browser with the Reduck extension or your app's extension.",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "description": "When the device was last connected to Reduck (ISO 8601). NULL = the device has not reported since Reduck started recording it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "The name shown for the device.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "os": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "proxy_availability": {
+            "anyOf": [
+              {
+                "enum": [
+                  "always",
+                  "off",
+                  "on_start"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the device can carry the traffic of a cloud browser, as its app last set it: `always`, `on_start` (only after its app starts it, for a short time) or `off` (a run through it fails at once). Null: the app does not tell."
+          },
+          "proxy_enabled": {
+            "description": "Whether Proxy is on: a cloud browser can send its traffic through the device, so that the sites see the IP address of the device.",
+            "type": "boolean"
+          },
+          "reachable": {
+            "description": "Whether a wake can be attempted: the device has a Web Push subscription we have not been told is gone. NOT a statement that the browser is running — a push to a closed Chrome is accepted and queued, so this stays true until the subscription is revoked (extension removed, site data cleared, push-service expiry). A run on a device that is `reachable` but shut fails when its browser never answers CDP.",
+            "type": "boolean"
+          },
+          "removal_token": {
+            "description": "Removes this device from your account with POST /api/devices/{device_id}/removal.",
+            "type": "string"
+          },
+          "secret": {
+            "description": "Lets the device connect to Reduck with no signed-in user: trade it for a token with POST /api/devices/{device_id}/token. Each registration gives a new `secret`, and the previous one stops working. Give it to the app on that device only.",
+            "type": "string"
+          }
         },
+        "required": [
+          "id",
+          "name",
+          "belongs_to",
+          "proxy_enabled",
+          "proxy_availability",
+          "created_at",
+          "last_seen_at",
+          "kind",
+          "browser",
+          "os",
+          "file_access",
+          "reachable",
+          "concurrency_budget",
+          "extension_version",
+          "heartbeat_min",
+          "cookies",
+          "secret",
+          "connect_url",
+          "removal_token"
+        ],
         "type": "object"
       },
-      "Recordstringunknown": {
-        "additionalProperties": {},
+      "RegisteredDevice": {
+        "description": "A device that was registered, with what it needs to connect.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RegisteredPhone"
+          },
+          {
+            "$ref": "#/components/schemas/RegisteredBrowser"
+          }
+        ]
+      },
+      "RegisteredPhone": {
+        "additionalProperties": false,
+        "description": "A phone that was registered, with what it needs to connect.",
+        "properties": {
+          "belongs_to": {
+            "description": "Whose device it is. `you`: your own device, which you paired or signed in on. `your_user`: a device of a user of your app, which your backend registered with your API key.",
+            "enum": [
+              "you",
+              "your_user"
+            ],
+            "type": "string"
+          },
+          "cellular_only": {
+            "description": "\"Use mobile data only\" on the phone. False: sites see the IP address of the network the phone uses (Wi-Fi or mobile). True: they always see its mobile IP address.",
+            "type": "boolean"
+          },
+          "connect_url": {
+            "description": "The address that the device connects to.",
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "description": "The id of the device. Give it as `device_id` to run on a browser device, or as `proxy_device_id` to send the traffic of a cloud browser through a device that has Proxy on.",
+            "type": "string"
+          },
+          "kind": {
+            "const": "phone",
+            "description": "A phone with the Reduck mobile app, or your app.",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "description": "When the device was last connected to Reduck (ISO 8601). NULL = the device has not reported since Reduck started recording it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "The name shown for the device.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "os": {
+            "enum": [
+              "android",
+              "ios"
+            ],
+            "type": "string"
+          },
+          "proxy_availability": {
+            "anyOf": [
+              {
+                "enum": [
+                  "always",
+                  "off",
+                  "on_start"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the device can carry the traffic of a cloud browser, as its app last set it: `always`, `on_start` (only after its app starts it, for a short time) or `off` (a run through it fails at once). Null: the app does not tell."
+          },
+          "proxy_enabled": {
+            "description": "Whether Proxy is on: a cloud browser can send its traffic through the device, so that the sites see the IP address of the device.",
+            "type": "boolean"
+          },
+          "push_enabled": {
+            "description": "Whether Reduck can wake the phone for a cloud browser. An iPhone stays connected instead: always false.",
+            "type": "boolean"
+          },
+          "removal_token": {
+            "description": "Removes this device from your account with POST /api/devices/{device_id}/removal.",
+            "type": "string"
+          },
+          "secret": {
+            "description": "Lets the device connect to Reduck with no signed-in user: trade it for a token with POST /api/devices/{device_id}/token. Each registration gives a new `secret`, and the previous one stops working. Give it to the app on that device only.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "belongs_to",
+          "proxy_enabled",
+          "proxy_availability",
+          "created_at",
+          "last_seen_at",
+          "kind",
+          "os",
+          "cellular_only",
+          "push_enabled",
+          "secret",
+          "connect_url",
+          "removal_token"
+        ],
         "type": "object"
       },
       "Run": {
@@ -2203,6 +2749,17 @@
           },
           "browser": {
             "$ref": "#/components/schemas/RunDevice"
+          },
+          "cloud_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CloudKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The kind of cloud browser: `standard`, or `stealth` for the sites that block a standard one. Null for a browser on a device."
           },
           "error_type": {
             "anyOf": [
@@ -2317,6 +2874,7 @@
           "user_id",
           "name",
           "browser",
+          "cloud_kind",
           "args",
           "status",
           "result",
@@ -2473,7 +3031,8 @@
             "type": "boolean"
           },
           "args": {
-            "$ref": "#/components/schemas/Recordstringunknown"
+            "additionalProperties": {},
+            "type": "object"
           },
           "args_error": {
             "description": "Only when the list was asked for a `version_id` of this script: why the input schema of that version refuses the args of this eval, or null when it takes them. A version is not promoted while an active eval has one.",
@@ -2485,6 +3044,17 @@
           "browser": {
             "$ref": "#/components/schemas/RunBrowser",
             "description": "`device`: your browser on a paired device. `cloud`: a cloud browser."
+          },
+          "cloud_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CloudKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`standard`, or `stealth` for the sites that block a standard cloud browser. Null for your browser."
           },
           "country": {
             "type": "string"
@@ -2539,6 +3109,7 @@
           "id",
           "args",
           "browser",
+          "cloud_kind",
           "region",
           "country",
           "validation_code",
@@ -2623,11 +3194,11 @@
           }
         },
         "required": [
-          "content",
+          "version_number",
+          "note",
           "created_at",
           "latest",
-          "note",
-          "version_number"
+          "content"
         ],
         "type": "object"
       },
@@ -2770,23 +3341,23 @@
           }
         },
         "required": [
-          "archived_at",
-          "author",
-          "avg_time_ms",
-          "created_at",
-          "current_version",
-          "current_version_id",
-          "description",
-          "execution_count",
-          "host",
           "id",
-          "last_run_at",
           "name",
           "slug",
-          "success_rate",
+          "host",
+          "description",
+          "visibility",
+          "current_version_id",
+          "archived_at",
+          "created_at",
           "updated_at",
+          "author",
+          "execution_count",
+          "last_run_at",
+          "success_rate",
+          "avg_time_ms",
           "version_count",
-          "visibility"
+          "current_version"
         ],
         "type": "object"
       },
@@ -2896,22 +3467,22 @@
           }
         },
         "required": [
-          "avg_time_ms",
-          "created_at",
-          "created_by",
-          "draft",
-          "execution_count",
           "id",
-          "input_schema",
-          "language",
-          "last_run_at",
-          "logged_in",
-          "output_schema",
-          "parent_version_id",
           "script_id",
+          "version_number",
+          "parent_version_id",
+          "language",
+          "logged_in",
           "side_effects",
+          "draft",
+          "created_by",
+          "created_at",
+          "execution_count",
+          "last_run_at",
           "success_rate",
-          "version_number"
+          "avg_time_ms",
+          "input_schema",
+          "output_schema"
         ],
         "type": "object"
       },
@@ -3101,23 +3672,23 @@
           }
         },
         "required": [
-          "archived_at",
-          "author",
-          "avg_time_ms",
-          "created_at",
-          "current_version",
-          "current_version_id",
-          "description",
-          "execution_count",
-          "host",
           "id",
-          "last_run_at",
           "name",
           "slug",
-          "success_rate",
+          "host",
+          "description",
+          "visibility",
+          "current_version_id",
+          "archived_at",
+          "created_at",
           "updated_at",
+          "author",
+          "execution_count",
+          "last_run_at",
+          "success_rate",
+          "avg_time_ms",
           "version_count",
-          "visibility"
+          "current_version"
         ],
         "type": "object"
       },
@@ -3241,8 +3812,9 @@
     }
   },
   "info": {
+    "description": "Send the API version that your client was written for in the `Reduck-Version` header, as a date (`YYYY-MM-DD`). The API answers in the shape of that API version, and keeps that shape after a later change. Without the header, it answers at the latest API version. The SDK sends the API version it was generated for.",
     "title": "Reduck API",
-    "version": "1.0.0"
+    "version": "2026-12-11"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -3307,7 +3879,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -3433,7 +4040,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -3589,7 +4231,15 @@
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -3776,7 +4426,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -3942,7 +4627,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -4099,7 +4792,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -4254,7 +4955,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -4431,7 +5140,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -4758,7 +5502,10 @@
                         "additionalProperties": false,
                         "properties": {
                           "headers": {
-                            "$ref": "#/components/schemas/Recordstringstring"
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "type": "object"
                           },
                           "name": {
                             "type": "string"
@@ -4786,7 +5533,15 @@
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -4991,7 +5746,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -5132,7 +5922,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -5342,7 +6140,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -5528,7 +6334,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -5642,7 +6483,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -5819,7 +6695,15 @@
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -5998,7 +6882,15 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
+            "description": "No content",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -6151,7 +7043,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -6299,7 +7226,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -6454,7 +7389,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -6626,7 +7596,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -6825,7 +7803,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -6973,7 +7986,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -7067,6 +8115,118 @@
         "summary": "List app updates"
       }
     },
+    "/api/billing": {
+      "get": {
+        "description": "Read the plan of your account, its usage in this period, and the limits the plan sets.",
+        "operationId": "getBilling",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingStatus"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            401
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            403
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "profile"
+            ]
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Get billing"
+      }
+    },
     "/api/browsers": {
       "get": {
         "description": "List the browsers that you opened and that are still open: cloud browsers, and your own browsers on paired devices.",
@@ -7081,6 +8241,19 @@
               "enum": [
                 "cloud",
                 "device"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cloud_kind",
+            "required": false,
+            "schema": {
+              "description": "List one kind of cloud browser only: `standard` or `stealth`. When you do not give it, the list holds every browser.",
+              "enum": [
+                "standard",
+                "stealth"
               ],
               "type": "string"
             }
@@ -7124,7 +8297,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -7151,7 +8332,7 @@
                 }
               }
             },
-            "description": "The request is not valid. For example, a `browser`, a `sort_by` or an `order` that the list does not take: `browser` is `cloud` or `device`."
+            "description": "The request is not valid. For example, a `browser`, a `cloud_kind`, a `sort_by` or an `order` that the list does not take: `browser` is `cloud` or `device`, `cloud_kind` is `standard` or `stealth`."
           },
           "401": {
             "content": {
@@ -7255,6 +8436,14 @@
                     ],
                     "type": "string"
                   },
+                  "cloud_kind": {
+                    "description": "The kind of cloud browser, with `browser: \"cloud\"` only. `stealth` is for the sites that block a standard one, on the accounts that Reduck gave it to, and takes no `region` and no `country`. Default: `standard`.",
+                    "enum": [
+                      "standard",
+                      "stealth"
+                    ],
+                    "type": "string"
+                  },
                   "country": {
                     "description": "The ISO 3166 alpha-2 country code (for example \"FR\") from which the cloud browser connects to the sites, through a residential proxy.",
                     "pattern": "^[A-Z]{2}$",
@@ -7276,6 +8465,12 @@
                   },
                   "profile_id": {
                     "description": "The profile that `hosts` loads the Auth session cookies from.",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "proxy_device_id": {
+                    "description": "A device of the account that has Proxy on (see GET /api/devices). The cloud browser sends its traffic through this device, so the sites see the IP address of the device. Cloud browser only, and a phone only for a stealth browser. Do not give `country` with it.",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                     "type": "string"
@@ -7329,7 +8524,15 @@
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -7356,7 +8559,7 @@
                 }
               }
             },
-            "description": "The request is not valid. For example, a `region`, a `country` or `hosts` for a browser that is not `cloud`, or no paired device to open it on."
+            "description": "The request is not valid. For example, a `region`, a `country` or `hosts` for a browser that is not `cloud`, a stealth browser that is not `cloud`, or no paired device to open it on."
           },
           "401": {
             "content": {
@@ -7392,6 +8595,12 @@
                     },
                     {
                       "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "feature_locked"
+                          ]
+                        },
                         "status": {
                           "enum": [
                             403
@@ -7404,7 +8613,7 @@
                 }
               }
             },
-            "description": "Your plan has no cloud browser time left, or no residential proxy for `country`. Or, your token does not hold \"device:read\", which a browser on a paired device needs."
+            "description": "Your plan has no cloud browser time left, or no residential proxy for `country`. Or, your token does not hold \"device:read\", which a browser on a paired device needs. Or, your account does not have Proxy, which `proxy_device_id` needs (code `feature_locked`)."
           },
           "404": {
             "content": {
@@ -7416,6 +8625,12 @@
                     },
                     {
                       "properties": {
+                        "code": {
+                          "enum": [
+                            "not_found",
+                            "device_not_found"
+                          ]
+                        },
                         "status": {
                           "enum": [
                             404
@@ -7428,7 +8643,7 @@
                 }
               }
             },
-            "description": "The device or the profile does not exist, or you cannot use it."
+            "description": "The device, the profile or the device in `proxy_device_id` does not exist, or you cannot use it."
           },
           "409": {
             "content": {
@@ -7442,7 +8657,9 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "conflict"
+                            "conflict",
+                            "proxy_device_offline",
+                            "proxy_off"
                           ]
                         },
                         "status": {
@@ -7457,7 +8674,7 @@
                 }
               }
             },
-            "description": "With the `device` browser, you have more than one paired device: give `device_id`. Or, the device cannot open a browser now: it is not connected."
+            "description": "With the `device` browser, you have more than one paired device: give `device_id`. Or, the device cannot open a browser now: it is not connected. Or, Proxy is off on the device in `proxy_device_id` (code `proxy_off`), or that device did not connect to Reduck in time (code `proxy_device_offline`): no browser opens, so you can send the request again without `proxy_device_id`."
           },
           "429": {
             "content": {
@@ -7570,7 +8787,15 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
+            "description": "No content",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -7854,7 +9079,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -8155,7 +9388,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -8321,7 +9589,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -8554,7 +9830,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "201": {
             "content": {
@@ -8564,7 +9848,15 @@
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -8873,7 +10165,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -8948,7 +10248,7 @@
                 }
               }
             },
-            "description": "Auth session cookies are not available at this time, or this account is out of runs or of cloud browser time for this period."
+            "description": "This account is out of runs or of cloud browser time for this period."
           },
           "404": {
             "content": {
@@ -9096,7 +10396,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -9228,7 +10563,15 @@
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -9390,7 +10733,15 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
+            "description": "No content",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -9528,7 +10879,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -9686,7 +11072,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -9783,7 +11204,15 @@
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -9922,7 +11351,15 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
+            "description": "No content",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -10089,7 +11526,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -10222,7 +11694,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -10392,7 +11872,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -10484,6 +11999,61 @@
       "get": {
         "description": "List the devices registered to your account.",
         "operationId": "listDevices",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "belongs_to",
+            "required": false,
+            "schema": {
+              "description": "`you` (the default): your own devices. `your_user`: the devices of your app's users, which your backend registered.",
+              "enum": [
+                "you",
+                "your_user"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "description": "Only the devices of this kind: `browser` or `phone`. Left out, every kind.",
+              "enum": [
+                "browser",
+                "phone"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort_by",
+            "required": false,
+            "schema": {
+              "description": "The field to sort by: \"created_at\" (the default), \"last_seen_at\" or \"name\". A device that was never connected is the oldest. In \"asc\" order, a device with no name comes after the devices with a name.",
+              "enum": [
+                "created_at",
+                "last_seen_at",
+                "name"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "description": "\"desc\" (the default) or \"asc\".",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -10496,128 +12066,15 @@
                 }
               }
             },
-            "description": "OK"
-          },
-          "401": {
-            "content": {
-              "application/json": {
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ErrorResponse"
-                    },
-                    {
-                      "properties": {
-                        "status": {
-                          "enum": [
-                            401
-                          ]
-                        }
-                      },
-                      "type": "object"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ApiVersion"
                 }
               }
-            },
-            "description": "Not authenticated"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ErrorResponse"
-                    },
-                    {
-                      "properties": {
-                        "status": {
-                          "enum": [
-                            403
-                          ]
-                        }
-                      },
-                      "type": "object"
-                    }
-                  ]
-                }
-              }
-            },
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": [
-              "device:read"
-            ]
-          },
-          {
-            "apiKey": []
-          }
-        ],
-        "summary": "List devices"
-      }
-    },
-    "/api/devices/{device_id}": {
-      "patch": {
-        "description": "Update one of your devices. A new concurrency budget applies to the runs that start after the change. Runs that are already in progress continue.",
-        "operationId": "updateDevice",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "device_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "type": "string"
             }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "concurrency_budget": {
-                    "description": "How many scripts can run on the device at the same time. A run that starts when the device is full waits in a queue.",
-                    "maximum": 16,
-                    "minimum": 1,
-                    "type": "integer"
-                  },
-                  "cookies": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "import_enabled": {
-                        "description": "True to let the device copy its browser's cookies to Reduck: a sync then sends them. False to stop, which deletes the cookies that Reduck holds for the device.",
-                        "type": "boolean"
-                      }
-                    },
-                    "required": [
-                      "import_enabled"
-                    ],
-                    "type": "object"
-                  },
-                  "name": {
-                    "description": "The name shown for the device.",
-                    "maxLength": 32,
-                    "minLength": 1,
-                    "type": "string"
-                  }
-                },
-                "required": [],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No content"
           },
           "400": {
             "content": {
@@ -10693,6 +12150,619 @@
               }
             },
             "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "device:read"
+            ]
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List devices"
+      },
+      "post": {
+        "description": "Register a device that connects to Reduck with a secret of its own. Send its `device_id` to register it again with a new `secret`.",
+        "operationId": "createDevice",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "`phone`: a phone with your app or the Reduck mobile app. `browser`: a Chrome browser with your app's extension or the Reduck extension.",
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "device_id": {
+                        "description": "The id that Reduck gave when this device was registered before, the same way. Without it, Reduck registers a new device.",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
+                      "kind": {
+                        "const": "phone",
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "The name shown for the device. With `device_id`, the device keeps its name: change it with PATCH /api/devices/{device_id}.",
+                        "maxLength": 64,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "os": {
+                        "description": "The system of the phone.",
+                        "enum": [
+                          "android",
+                          "ios"
+                        ],
+                        "type": "string"
+                      },
+                      "proxy_enabled": {
+                        "description": "True to turn Proxy on: a cloud browser can then send its traffic through the device. False by default. With `device_id`, the device keeps its setting: change it with PATCH /api/devices/{device_id}.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name",
+                      "os"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "browser": {
+                        "description": "The browser, for example `Chrome`.",
+                        "maxLength": 100,
+                        "type": "string"
+                      },
+                      "device_id": {
+                        "description": "The id that Reduck gave when this device was registered before, the same way. Without it, Reduck registers a new device.",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
+                      "extension_version": {
+                        "description": "The version of the extension.",
+                        "maxLength": 32,
+                        "type": "string"
+                      },
+                      "file_access": {
+                        "description": "Whether the extension may read files on this computer: its \"Allow access to file URLs\" option in chrome://extensions.",
+                        "type": "boolean"
+                      },
+                      "kind": {
+                        "const": "browser",
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "The name shown for the device. Required for a new browser registered with an API key. Without it, Reduck makes one from `browser` and `os`. With `device_id`, the device keeps its name: change it with PATCH /api/devices/{device_id}.",
+                        "maxLength": 64,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "os": {
+                        "description": "The system of the computer, for example `macOS`.",
+                        "maxLength": 100,
+                        "type": "string"
+                      },
+                      "proxy_enabled": {
+                        "description": "True to turn Proxy on: a cloud browser can then send its traffic through the device. False by default. With `device_id`, the device keeps its setting: change it with PATCH /api/devices/{device_id}.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisteredDevice"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisteredDevice"
+                }
+              }
+            },
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "A new browser registered with an API key needs a `name`."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            401
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "feature_locked"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            403
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Your account does not have Proxy (code `feature_locked`): without it, you can register only your own browser. Sign the request with your API key, or with the token of the user of the phone. Only the Reduck extension can register your own browser."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "not_found",
+                            "device_not_found"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            404
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "No device of this kind with this `device_id` was registered to your account the same way."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "device:write"
+            ]
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Create device"
+      }
+    },
+    "/api/devices/{device_id}": {
+      "delete": {
+        "description": "Remove one of your devices. A browser must pair again, and a phone must be registered again, before a run can use it.",
+        "operationId": "deleteDevice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            401
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            403
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "not_found",
+                            "device_not_found"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            404
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "No device with this id is registered to your account."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [
+              "device:write"
+            ]
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Delete device"
+      },
+      "patch": {
+        "description": "Change the settings of one of your devices.",
+        "operationId": "updateDevice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "cellular_only": {
+                    "description": "A phone only. True: the sites always see the mobile IP address of the phone, also when it is on Wi-Fi. False: they see the IP address of the network that the phone uses.",
+                    "type": "boolean"
+                  },
+                  "concurrency_budget": {
+                    "description": "A browser only: how many scripts can run on the device at the same time. A run that starts when the device is full waits in a queue. A change applies to the runs that start after it.",
+                    "maximum": 16,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "cookies": {
+                    "additionalProperties": false,
+                    "description": "A browser only.",
+                    "properties": {
+                      "import_enabled": {
+                        "description": "True to let the device copy its browser's cookies to Reduck: a sync then sends them. False to stop, which deletes the cookies that Reduck holds for the device.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "import_enabled"
+                    ],
+                    "type": "object"
+                  },
+                  "firebase_project": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-z][a-z0-9-]{4,28}[a-z0-9]$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "A phone only: the ID of your app's Firebase project, where `push_token` belongs. Reduck sends the phone's wake push there. Give `fcm-sender@reduck-phone-prod.iam.gserviceaccount.com` the role Firebase Cloud Messaging Admin on it first. Null for a phone of the Reduck mobile app."
+                  },
+                  "name": {
+                    "description": "The name shown for the device.",
+                    "maxLength": 64,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "proxy_availability": {
+                    "description": "When the device can carry the traffic of a cloud browser: `always`, `on_start` (only after its app starts it, for a short time) or `off` (a run through it fails at once). The device sets it, with its own token (POST /api/devices/{device_id}/token).",
+                    "enum": [
+                      "always",
+                      "off",
+                      "on_start"
+                    ],
+                    "type": "string"
+                  },
+                  "proxy_enabled": {
+                    "description": "True to turn Proxy on, so that a cloud browser can send its traffic through the device. False to turn it off.",
+                    "type": "boolean"
+                  },
+                  "push_token": {
+                    "anyOf": [
+                      {
+                        "maxLength": 4096,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "A phone only: the Firebase installation ID of the app on the phone, which Reduck sends a push to, to wake the phone for a cloud browser. The app on the phone sets it. Null: Reduck does not wake the phone."
+                  }
+                },
+                "required": [],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "A setting is for another kind of device."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            401
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not authenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "feature_locked"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            403
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Your account does not have Proxy, which the Proxy settings need (code `feature_locked`), or the device's own token gives a setting that only you can change."
           },
           "404": {
             "content": {
@@ -10843,19 +12913,27 @@
                   },
                   "required": [
                     "import_enabled",
-                    "profile_id",
-                    "site_count",
+                    "synced_at",
                     "sync_error",
                     "sync_error_at",
-                    "sync_requested_at",
                     "sync_state",
-                    "synced_at"
+                    "sync_requested_at",
+                    "profile_id",
+                    "site_count"
                   ],
                   "type": "object"
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -11031,6 +13109,269 @@
         "summary": "Sync device cookies"
       }
     },
+    "/api/devices/{device_id}/removal": {
+      "post": {
+        "description": "Remove a device from its account with its `removal_token`. A device already removed gives the same answer.",
+        "operationId": "removeDevice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "description": "The id of the device.",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "removal_token": {
+                    "description": "The `removal_token` that the device got the last time that it was registered.",
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "removal_token"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "not_found",
+                            "device_not_found"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            404
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The `removal_token` is not the last one that this device got."
+          }
+        },
+        "security": [],
+        "summary": "Remove device"
+      }
+    },
+    "/api/devices/{device_id}/token": {
+      "post": {
+        "description": "Trade the `secret` of a registered device for a token that connects this device to Reduck for one hour.",
+        "operationId": "createDeviceToken",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "description": "The id of one of your devices, from GET /api/devices.",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "secret": {
+                    "description": "The `secret` that the device got the last time that it was registered.",
+                    "maxLength": 128,
+                    "minLength": 32,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "secret"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceToken"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "feature_locked"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            403
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "The account of this device may not use it now: it was banned, or it does not have Proxy (code `feature_locked`). The device keeps its registration and can try again later."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "not_found",
+                            "device_not_found"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            404
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "No device with this id exists, or the `secret` is not the last one that the device got. Register the device again."
+          }
+        },
+        "security": [],
+        "summary": "Create device token"
+      }
+    },
     "/api/me": {
       "get": {
         "description": "Identify the account these credentials belong to, and the projects it can act in. Its handle is null until the account picks a username, and its personal scope cannot be addressed until it does.",
@@ -11042,6 +13383,14 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "concurrent_cloud_browsers_limit": {
+                      "deprecated": true,
+                      "description": "Deprecated: read `concurrent_cloud_browsers_limit` from GET /api/billing. How many cloud browsers this account can have at the same time, as its plan sets. Null when the plan has no limit.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "credential": {
                       "additionalProperties": false,
                       "description": "The credential this call was made with.",
@@ -11083,7 +13432,9 @@
                       "items": {
                         "enum": [
                           "flock_apps",
-                          "reduck_backend"
+                          "reduck_backend",
+                          "proxy",
+                          "engine_runs"
                         ],
                         "type": "string"
                       },
@@ -11142,7 +13493,8 @@
                           "type": "null"
                         }
                       ],
-                      "description": "This period's usage and quotas, null when there is no active period."
+                      "deprecated": true,
+                      "description": "Deprecated: read `usage` from GET /api/billing. This period's usage and quotas, null when there is no active period."
                     }
                   },
                   "required": [
@@ -11155,13 +13507,49 @@
                     "experimental_features",
                     "developer_mode",
                     "usage",
+                    "concurrent_cloud_browsers_limit",
                     "credential"
                   ],
                   "type": "object"
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -11248,7 +13636,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           }
         },
         "security": [],
@@ -11334,7 +13757,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -11415,8 +13873,16 @@
                     "type": "string"
                   },
                   "browser_id": {
-                    "description": "A browser that you opened with POST /api/browsers, to run the scripts in. The scripts see the page and the cookies that the browser has. Do not give `browser`, `device_id`, `region`, `country` or `profile_id` with it: the browser has its own.",
+                    "description": "A browser that you opened with POST /api/browsers, to run the scripts in. The scripts see the page and the cookies that the browser has. Do not give `browser`, `cloud_kind`, `device_id`, `region`, `country` or `profile_id` with it: the browser has its own.",
                     "minLength": 1,
+                    "type": "string"
+                  },
+                  "cloud_kind": {
+                    "description": "The kind of cloud browser, with `browser: \"cloud\"` only. `stealth` is for the sites that block a standard one, on the accounts that Reduck gave it to, and takes no `region` and no `country`. Default: `standard`.",
+                    "enum": [
+                      "standard",
+                      "stealth"
+                    ],
                     "type": "string"
                   },
                   "country": {
@@ -11444,6 +13910,12 @@
                   },
                   "profile_id": {
                     "description": "The profile to use for a `loggedIn` script on a cloud browser.",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "proxy_device_id": {
+                    "description": "A device of the account that has Proxy on (see GET /api/devices). The cloud browser sends its traffic through this device, so the sites see the IP address of the device. Cloud browser only, and a phone only for a stealth browser. Do not give `country` with it.",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                     "type": "string"
@@ -11610,7 +14082,15 @@
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -11673,6 +14153,12 @@
                     },
                     {
                       "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "feature_locked"
+                          ]
+                        },
                         "status": {
                           "enum": [
                             403
@@ -11685,7 +14171,7 @@
                 }
               }
             },
-            "description": "Your plan has no runs or no cloud browser time left. Or, you cannot run a version that you gave. Or, your token does not hold \"device:read\", which a run on a paired device needs."
+            "description": "Your plan has no runs or no cloud browser time left. Or, you cannot run a version that you gave. Or, your token does not hold \"device:read\", which a run on a paired device needs. Or, your account does not have Proxy, which `proxy_device_id` needs (code `feature_locked`)."
           },
           "404": {
             "content": {
@@ -11700,6 +14186,7 @@
                         "code": {
                           "enum": [
                             "not_found",
+                            "device_not_found",
                             "script_not_found"
                           ]
                         },
@@ -11718,7 +14205,7 @@
                 }
               }
             },
-            "description": "A script, a version or the device does not exist, or you cannot use it."
+            "description": "A script, a version, the device, or the device in `proxy_device_id`, does not exist, or you cannot use it."
           },
           "409": {
             "content": {
@@ -11730,6 +14217,13 @@
                     },
                     {
                       "properties": {
+                        "code": {
+                          "enum": [
+                            "conflict",
+                            "proxy_device_offline",
+                            "proxy_off"
+                          ]
+                        },
                         "status": {
                           "enum": [
                             409
@@ -11742,7 +14236,7 @@
                 }
               }
             },
-            "description": "A script is archived, or the device cannot run it now: it is not connected, or you have more than one device of this kind."
+            "description": "A script is archived, or the device cannot run it now: it is not connected, or you have more than one device of this kind. Or, Proxy is off on the device in `proxy_device_id` (code `proxy_off`), or that device did not connect to Reduck in time (code `proxy_device_offline`): no run starts, so you can send the request again without `proxy_device_id`."
           },
           "429": {
             "content": {
@@ -11892,7 +14386,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -12039,8 +14541,11 @@
                       "type": "string"
                     },
                     "upload_headers": {
-                      "$ref": "#/components/schemas/Recordstringstring",
-                      "description": "The headers that the PUT must send, exactly as given."
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "The headers that the PUT must send, exactly as given.",
+                      "type": "object"
                     },
                     "upload_url": {
                       "description": "Where to upload the bytes of the file, with a PUT, before `expires_at`.",
@@ -12057,7 +14562,15 @@
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -12166,7 +14679,15 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
+            "description": "No content",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -12328,7 +14849,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -12454,7 +15010,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -12592,7 +15183,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -12703,7 +15329,42 @@
                 "schema": {}
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -12902,7 +15563,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -13264,7 +15933,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -13487,7 +16191,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -13727,7 +16466,15 @@
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -13983,7 +16730,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -14126,7 +16908,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -14298,18 +17115,26 @@
                     }
                   },
                   "required": [
-                    "content",
+                    "version_number",
+                    "note",
                     "created_at",
                     "latest",
-                    "note",
-                    "version_number",
+                    "content",
                     "warnings"
                   ],
                   "type": "object"
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -14597,17 +17422,52 @@
                     }
                   },
                   "required": [
-                    "content",
+                    "version_number",
+                    "note",
                     "created_at",
                     "latest",
-                    "note",
-                    "version_number"
+                    "content"
                   ],
                   "type": "object"
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -14771,19 +17631,27 @@
                     }
                   },
                   "required": [
-                    "content",
+                    "version_number",
+                    "note",
                     "created_at",
                     "latest",
-                    "note",
-                    "previous_version",
-                    "version_number",
-                    "warnings"
+                    "content",
+                    "warnings",
+                    "previous_version"
                   ],
                   "type": "object"
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -15011,7 +17879,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -15167,7 +18070,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -15328,7 +18239,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -15521,7 +18440,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -15691,7 +18645,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -15838,6 +18827,14 @@
                           ],
                           "type": "string"
                         },
+                        "cloud_kind": {
+                          "description": "The kind of cloud browser, with `browser: cloud` only: `standard` (the default), or `stealth` for the sites that block a standard one. `stealth` takes no `region` and no `country`.",
+                          "enum": [
+                            "standard",
+                            "stealth"
+                          ],
+                          "type": "string"
+                        },
                         "country": {
                           "description": "The ISO 3166 alpha-2 country code (for example \"FR\") from which the cloud browser connects to the sites, through a residential proxy. Only with `cloud`.",
                           "pattern": "^[A-Z]{2}$",
@@ -15918,7 +18915,8 @@
                             "type": "boolean"
                           },
                           "args": {
-                            "$ref": "#/components/schemas/Recordstringunknown"
+                            "additionalProperties": {},
+                            "type": "object"
                           },
                           "args_error": {
                             "description": "Only when the list was asked for a `version_id` of this script: why the input schema of that version refuses the args of this eval, or null when it takes them. A version is not promoted while an active eval has one.",
@@ -15930,6 +18928,17 @@
                           "browser": {
                             "$ref": "#/components/schemas/RunBrowser",
                             "description": "`device`: your browser on a paired device. `cloud`: a cloud browser."
+                          },
+                          "cloud_kind": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/CloudKind"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "`standard`, or `stealth` for the sites that block a standard cloud browser. Null for your browser."
                           },
                           "country": {
                             "type": "string"
@@ -15984,18 +18993,19 @@
                           }
                         },
                         "required": [
-                          "active",
+                          "id",
                           "args",
                           "browser",
-                          "country",
-                          "created",
-                          "created_at",
-                          "expect_error",
-                          "id",
-                          "latest",
-                          "note",
+                          "cloud_kind",
                           "region",
-                          "validation_code"
+                          "country",
+                          "validation_code",
+                          "expect_error",
+                          "note",
+                          "active",
+                          "created_at",
+                          "latest",
+                          "created"
                         ],
                         "type": "object"
                       },
@@ -16009,7 +19019,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -16109,6 +19127,35 @@
               }
             },
             "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "conflict"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            409
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "An eval with the same args exists on a cloud browser of the other kind (`cloud_kind`)."
           }
         },
         "security": [
@@ -16212,7 +19259,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -16464,7 +19519,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -16652,7 +19715,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -16844,7 +19915,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -17040,7 +20119,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -17186,8 +20300,16 @@
                     "type": "string"
                   },
                   "browser_id": {
-                    "description": "A browser that you opened with POST /api/browsers, to run the scripts in. The scripts see the page and the cookies that the browser has. Do not give `browser`, `device_id`, `region`, `country` or `profile_id` with it: the browser has its own.",
+                    "description": "A browser that you opened with POST /api/browsers, to run the scripts in. The scripts see the page and the cookies that the browser has. Do not give `browser`, `cloud_kind`, `device_id`, `region`, `country` or `profile_id` with it: the browser has its own.",
                     "minLength": 1,
+                    "type": "string"
+                  },
+                  "cloud_kind": {
+                    "description": "The kind of cloud browser, with `browser: \"cloud\"` only. `stealth` is for the sites that block a standard one, on the accounts that Reduck gave it to, and takes no `region` and no `country`. Default: `standard`.",
+                    "enum": [
+                      "standard",
+                      "stealth"
+                    ],
                     "type": "string"
                   },
                   "country": {
@@ -17276,6 +20398,12 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                     "type": "string"
                   },
+                  "proxy_device_id": {
+                    "description": "A device of the account that has Proxy on (see GET /api/devices). The cloud browser sends its traffic through this device, so the sites see the IP address of the device. Cloud browser only, and a phone only for a stealth browser. Do not give `country` with it.",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
                   "region": {
                     "description": "The datacenter region of the cloud browser. Select the region nearest to the site. If Reduck does not know the region, it refuses the request and gives the regions that it knows.",
                     "enum": [
@@ -17316,7 +20444,15 @@
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -17389,6 +20525,12 @@
                     },
                     {
                       "properties": {
+                        "code": {
+                          "enum": [
+                            "forbidden",
+                            "feature_locked"
+                          ]
+                        },
                         "status": {
                           "enum": [
                             403
@@ -17401,7 +20543,7 @@
                 }
               }
             },
-            "description": "Your plan has no runs or no cloud browser time left. Or, you cannot run this version of the script. Or, your token does not hold \"device:read\", which a run on a paired device needs."
+            "description": "Your plan has no runs or no cloud browser time left. Or, you cannot run this version of the script. Or, your token does not hold \"device:read\", which a run on a paired device needs. Or, your account does not have Proxy, which `proxy_device_id` needs (code `feature_locked`)."
           },
           "404": {
             "content": {
@@ -17416,6 +20558,7 @@
                         "code": {
                           "enum": [
                             "not_found",
+                            "device_not_found",
                             "script_not_found"
                           ]
                         },
@@ -17434,7 +20577,7 @@
                 }
               }
             },
-            "description": "The script, its version or the device does not exist, or you cannot use it."
+            "description": "The script, its version, the device, or the device in `proxy_device_id`, does not exist, or you cannot use it."
           },
           "409": {
             "content": {
@@ -17446,6 +20589,13 @@
                     },
                     {
                       "properties": {
+                        "code": {
+                          "enum": [
+                            "conflict",
+                            "proxy_device_offline",
+                            "proxy_off"
+                          ]
+                        },
                         "status": {
                           "enum": [
                             409
@@ -17458,7 +20608,7 @@
                 }
               }
             },
-            "description": "The script is archived, or the device cannot run it now: it is not connected, or you have more than one device of this kind."
+            "description": "The script is archived, or the device cannot run it now: it is not connected, or you have more than one device of this kind. Or, Proxy is off on the device in `proxy_device_id` (code `proxy_off`), or that device did not connect to Reduck in time (code `proxy_device_offline`): no run starts, so you can send the request again without `proxy_device_id`."
           },
           "429": {
             "content": {
@@ -17606,7 +20756,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -17805,7 +20990,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -17997,7 +21190,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -18191,7 +21392,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -18487,29 +21723,37 @@
                     }
                   },
                   "required": [
-                    "avg_time_ms",
-                    "created_at",
-                    "created_by",
-                    "diff",
-                    "draft",
-                    "execution_count",
                     "id",
-                    "input_schema",
-                    "language",
-                    "last_run_at",
-                    "logged_in",
-                    "output_schema",
-                    "parent_version_id",
                     "script_id",
+                    "version_number",
+                    "parent_version_id",
+                    "language",
+                    "logged_in",
                     "side_effects",
+                    "draft",
+                    "created_by",
+                    "created_at",
+                    "execution_count",
+                    "last_run_at",
                     "success_rate",
-                    "version_number"
+                    "avg_time_ms",
+                    "input_schema",
+                    "output_schema",
+                    "diff"
                   ],
                   "type": "object"
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -18704,7 +21948,15 @@
         ],
         "responses": {
           "204": {
-            "description": "No content"
+            "description": "No content",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -18904,7 +22156,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           },
           "401": {
             "content": {
@@ -19202,29 +22489,37 @@
                     }
                   },
                   "required": [
-                    "avg_time_ms",
-                    "created_at",
-                    "created_by",
-                    "diff",
-                    "draft",
-                    "execution_count",
                     "id",
-                    "input_schema",
-                    "language",
-                    "last_run_at",
-                    "logged_in",
-                    "output_schema",
-                    "parent_version_id",
                     "script_id",
+                    "version_number",
+                    "parent_version_id",
+                    "language",
+                    "logged_in",
                     "side_effects",
+                    "draft",
+                    "created_by",
+                    "created_at",
+                    "execution_count",
+                    "last_run_at",
                     "success_rate",
-                    "version_number"
+                    "avg_time_ms",
+                    "input_schema",
+                    "output_schema",
+                    "diff"
                   ],
                   "type": "object"
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -19579,29 +22874,37 @@
                     }
                   },
                   "required": [
-                    "avg_time_ms",
-                    "created_at",
-                    "created_by",
-                    "draft",
-                    "execution_count",
                     "id",
-                    "input_schema",
-                    "language",
-                    "last_run_at",
-                    "logged_in",
-                    "output_schema",
-                    "parent_version_id",
                     "script_id",
-                    "side_effects",
-                    "success_rate",
                     "version_number",
+                    "parent_version_id",
+                    "language",
+                    "logged_in",
+                    "side_effects",
+                    "draft",
+                    "created_by",
+                    "created_at",
+                    "execution_count",
+                    "last_run_at",
+                    "success_rate",
+                    "avg_time_ms",
+                    "input_schema",
+                    "output_schema",
                     "warnings"
                   ],
                   "type": "object"
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -19881,7 +23184,42 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "Reduck-Version": {
+                "description": "The API version that answered.",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "variables": {
+                          "$ref": "#/components/schemas/InvalidRequestVariables"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request"
           }
         },
         "security": [],

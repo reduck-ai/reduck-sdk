@@ -1,4 +1,5 @@
 import { createClient, createConfig } from "./generated/client/index.js";
+import { ApiVersion } from "./generated/types.gen.js";
 
 export const DEFAULT_BASE_URL = "https://reduck.ai";
 
@@ -14,7 +15,11 @@ export function credentialHeaders(cred: ReduckCredentials | {}): Record<string, 
 	return {};
 }
 
-// Returns a client preconfigured with the API base URL and the auth header. Pass it to any
+// The API version this SDK was generated for, the latest of the spec: the API answers each
+// request in the shape this SDK's types describe, also after a later change to the API.
+export const API_VERSION: ApiVersion | undefined = Object.values(ApiVersion).at(-1);
+
+// Returns a client preconfigured with the API base URL, the auth header and the API version. Pass it to any
 // generated function: getScript({ client, path: { handle, host, slug } }).
 // Omit credentials for unauthenticated access to public routes.
 export function createReduckClient(
@@ -26,7 +31,11 @@ export function createReduckClient(
 	return createClient(
 		createConfig({
 			baseUrl: (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, ""),
-			headers: { ...credentialHeaders(opts), ...opts.headers }
+			headers: {
+				...(API_VERSION && { "Reduck-Version": API_VERSION }),
+				...credentialHeaders(opts),
+				...opts.headers
+			}
 		})
 	);
 }

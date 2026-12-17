@@ -2,6 +2,7 @@
 // client, all derived from openapi.json.
 export * from "./generated/index.js";
 export {
+	API_VERSION,
 	createReduckClient,
 	credentialHeaders,
 	DEFAULT_BASE_URL,
