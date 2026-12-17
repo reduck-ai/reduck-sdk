@@ -192,6 +192,10 @@ has `status: "error"`.
 The package follows [semantic versioning](https://semver.org). A change to the
 API that can break your code gives a major version.
 
+Each request sends the API version of this package in the `Reduck-Version`
+header. Thus the API answers in the shape that the types of this package
+describe, also after a later change to the API. `API_VERSION` holds this value.
+
 ## License
 
 MIT
