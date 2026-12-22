@@ -984,6 +984,13 @@
               "null"
             ]
           },
+          "proxy_device_country": {
+            "description": "The country where sites saw the device that the cloud browser sent its traffic through (ISO code, such as `FR`). Empty for the runs of other users, and when the country is not known. Null when the cloud browser used no device.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "region": {
             "description": "The region of a standard cloud browser. Null for any other browser, and for a run that failed before its browser started.",
             "type": [
@@ -1005,6 +1012,7 @@
           "cloud_kind",
           "region",
           "country",
+          "proxy_device_country",
           "total",
           "success"
         ],
@@ -8437,7 +8445,7 @@
                     "type": "string"
                   },
                   "cloud_kind": {
-                    "description": "The kind of cloud browser, with `browser: \"cloud\"` only. `stealth` is for the sites that block a standard one, on the accounts that Reduck gave it to, and takes no `region` and no `country`. Default: `standard`.",
+                    "description": "The kind of cloud browser, with `browser: \"cloud\"` only. `stealth` is for the sites that block a standard one, on the accounts that Reduck gave it to, and takes no `region` and no `country`. A stealth browser never goes out from Reduck's own IP address: give it a `proxy_device_id`, or it is refused where Reduck has no proxy for stealth browsers. Default: `standard`.",
                     "enum": [
                       "standard",
                       "stealth"
@@ -8455,6 +8463,29 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                     "type": "string"
                   },
+                  "fingerprint": {
+                    "additionalProperties": false,
+                    "description": "What a stealth browser shows to the sites, with `cloud_kind: \"stealth\"` only, on the accounts that Reduck gave it to. If you do not give it, the browser shows macOS or Linux.",
+                    "properties": {
+                      "os": {
+                        "description": "The operating systems that the browser can show to the sites. Reduck selects one of them, as often as real browsers show it, and makes the other values of the fingerprint agree with it.",
+                        "items": {
+                          "enum": [
+                            "windows",
+                            "macos",
+                            "linux"
+                          ],
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "os"
+                    ],
+                    "type": "object"
+                  },
                   "hosts": {
                     "description": "The sites whose Auth session cookies the cloud browser loads when it opens, for example `linkedin.com`.",
                     "items": {
@@ -8470,7 +8501,7 @@
                     "type": "string"
                   },
                   "proxy_device_id": {
-                    "description": "A device of the account that has Proxy on (see GET /api/devices). The cloud browser sends its traffic through this device, so the sites see the IP address of the device. Cloud browser only, and a phone only for a stealth browser. Do not give `country` with it.",
+                    "description": "A device of the account that has Proxy on (see GET /api/devices). The cloud browser sends its traffic through this device, so the sites see the IP address of the device. Cloud browser only, a standard or a stealth one. Do not give `country` with it.",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                     "type": "string"
@@ -8559,7 +8590,7 @@
                 }
               }
             },
-            "description": "The request is not valid. For example, a `region`, a `country` or `hosts` for a browser that is not `cloud`, a stealth browser that is not `cloud`, or no paired device to open it on."
+            "description": "The request is not valid. For example, a `region`, a `country` or `hosts` for a browser that is not `cloud`, a stealth browser that is not `cloud`, a stealth browser with no `proxy_device_id` where Reduck has no proxy for stealth browsers, or no paired device to open it on."
           },
           "401": {
             "content": {
@@ -8613,7 +8644,7 @@
                 }
               }
             },
-            "description": "Your plan has no cloud browser time left, or no residential proxy for `country`. Or, your token does not hold \"device:read\", which a browser on a paired device needs. Or, your account does not have Proxy, which `proxy_device_id` needs (code `feature_locked`)."
+            "description": "Your plan has no cloud browser time left, or no residential proxy for `country`. Or, your token does not hold \"device:read\", which a browser on a paired device needs. Or, your account does not have the feature that `proxy_device_id` or `fingerprint` needs (code `feature_locked`)."
           },
           "404": {
             "content": {
@@ -13434,7 +13465,8 @@
                           "flock_apps",
                           "reduck_backend",
                           "proxy",
-                          "engine_runs"
+                          "engine_runs",
+                          "fingerprint"
                         ],
                         "type": "string"
                       },
@@ -13878,7 +13910,7 @@
                     "type": "string"
                   },
                   "cloud_kind": {
-                    "description": "The kind of cloud browser, with `browser: \"cloud\"` only. `stealth` is for the sites that block a standard one, on the accounts that Reduck gave it to, and takes no `region` and no `country`. Default: `standard`.",
+                    "description": "The kind of cloud browser, with `browser: \"cloud\"` only. `stealth` is for the sites that block a standard one, on the accounts that Reduck gave it to, and takes no `region` and no `country`. A stealth browser never goes out from Reduck's own IP address: give it a `proxy_device_id`, or it is refused where Reduck has no proxy for stealth browsers. Default: `standard`.",
                     "enum": [
                       "standard",
                       "stealth"
@@ -13895,6 +13927,29 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                     "type": "string"
+                  },
+                  "fingerprint": {
+                    "additionalProperties": false,
+                    "description": "What a stealth browser shows to the sites, with `cloud_kind: \"stealth\"` only, on the accounts that Reduck gave it to. If you do not give it, the browser shows macOS or Linux.",
+                    "properties": {
+                      "os": {
+                        "description": "The operating systems that the browser can show to the sites. Reduck selects one of them, as often as real browsers show it, and makes the other values of the fingerprint agree with it.",
+                        "items": {
+                          "enum": [
+                            "windows",
+                            "macos",
+                            "linux"
+                          ],
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "os"
+                    ],
+                    "type": "object"
                   },
                   "libraries": {
                     "additionalProperties": {
@@ -13915,7 +13970,7 @@
                     "type": "string"
                   },
                   "proxy_device_id": {
-                    "description": "A device of the account that has Proxy on (see GET /api/devices). The cloud browser sends its traffic through this device, so the sites see the IP address of the device. Cloud browser only, and a phone only for a stealth browser. Do not give `country` with it.",
+                    "description": "A device of the account that has Proxy on (see GET /api/devices). The cloud browser sends its traffic through this device, so the sites see the IP address of the device. Cloud browser only, a standard or a stealth one. Do not give `country` with it.",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                     "type": "string"
@@ -14117,7 +14172,7 @@
                 }
               }
             },
-            "description": "The request is not valid. For example, no `browser` and no `browser_id`, a `region` or a `country` for a browser that is not `cloud`, or no paired device to run on."
+            "description": "The request is not valid. For example, no `browser` and no `browser_id`, a `region` or a `country` for a browser that is not `cloud`, a stealth browser with no `proxy_device_id` where Reduck has no proxy for stealth browsers, or no paired device to run on."
           },
           "401": {
             "content": {
@@ -14171,7 +14226,7 @@
                 }
               }
             },
-            "description": "Your plan has no runs or no cloud browser time left. Or, you cannot run a version that you gave. Or, your token does not hold \"device:read\", which a run on a paired device needs. Or, your account does not have Proxy, which `proxy_device_id` needs (code `feature_locked`)."
+            "description": "Your plan has no runs or no cloud browser time left. Or, you cannot run a version that you gave. Or, your token does not hold \"device:read\", which a run on a paired device needs. Or, your account does not have the feature that `proxy_device_id` or `fingerprint` needs (code `feature_locked`)."
           },
           "404": {
             "content": {
@@ -18364,7 +18419,7 @@
     },
     "/api/scripts/{handle}/{host}/{slug}/browser-stats": {
       "get": {
-        "description": "Get the success rate of a script version on each browser: your browser, or a cloud browser in each region and country. Use it to choose where to run the script. All users' finished runs are counted.",
+        "description": "Get the success rate of a script version on each browser: your browser, or a cloud browser in each region and country. Use it to choose where to run the script. All users' finished runs are counted, except the runs of evals.",
         "operationId": "getScriptBrowserStats",
         "parameters": [
           {
@@ -18418,7 +18473,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "data": {
-                      "description": "One entry for each browser the version ran on. Empty when the version has no finished run.",
+                      "description": "One entry for each browser with a counted run. Empty when no run is counted.",
                       "items": {
                         "$ref": "#/components/schemas/BrowserStat"
                       },
@@ -18828,7 +18883,7 @@
                           "type": "string"
                         },
                         "cloud_kind": {
-                          "description": "The kind of cloud browser, with `browser: cloud` only: `standard` (the default), or `stealth` for the sites that block a standard one. `stealth` takes no `region` and no `country`.",
+                          "description": "The kind of cloud browser, with `browser: cloud` only: `standard` (the default), or `stealth` for the sites that block a standard one. `stealth` takes no `region` and no `country`. A stealth browser never goes out from Reduck's own IP address, and an eval runs with no Proxy device: a stealth eval runs only where Reduck has a proxy for stealth browsers, and is refused elsewhere.",
                           "enum": [
                             "standard",
                             "stealth"
@@ -20305,7 +20360,7 @@
                     "type": "string"
                   },
                   "cloud_kind": {
-                    "description": "The kind of cloud browser, with `browser: \"cloud\"` only. `stealth` is for the sites that block a standard one, on the accounts that Reduck gave it to, and takes no `region` and no `country`. Default: `standard`.",
+                    "description": "The kind of cloud browser, with `browser: \"cloud\"` only. `stealth` is for the sites that block a standard one, on the accounts that Reduck gave it to, and takes no `region` and no `country`. A stealth browser never goes out from Reduck's own IP address: give it a `proxy_device_id`, or it is refused where Reduck has no proxy for stealth browsers. Default: `standard`.",
                     "enum": [
                       "standard",
                       "stealth"
@@ -20380,6 +20435,29 @@
                     },
                     "type": "object"
                   },
+                  "fingerprint": {
+                    "additionalProperties": false,
+                    "description": "What a stealth browser shows to the sites, with `cloud_kind: \"stealth\"` only, on the accounts that Reduck gave it to. If you do not give it, the browser shows macOS or Linux.",
+                    "properties": {
+                      "os": {
+                        "description": "The operating systems that the browser can show to the sites. Reduck selects one of them, as often as real browsers show it, and makes the other values of the fingerprint agree with it.",
+                        "items": {
+                          "enum": [
+                            "windows",
+                            "macos",
+                            "linux"
+                          ],
+                          "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "os"
+                    ],
+                    "type": "object"
+                  },
                   "libraries": {
                     "additionalProperties": {
                       "exclusiveMinimum": 0,
@@ -20399,7 +20477,7 @@
                     "type": "string"
                   },
                   "proxy_device_id": {
-                    "description": "A device of the account that has Proxy on (see GET /api/devices). The cloud browser sends its traffic through this device, so the sites see the IP address of the device. Cloud browser only, and a phone only for a stealth browser. Do not give `country` with it.",
+                    "description": "A device of the account that has Proxy on (see GET /api/devices). The cloud browser sends its traffic through this device, so the sites see the IP address of the device. Cloud browser only, a standard or a stealth one. Do not give `country` with it.",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                     "type": "string"
@@ -20489,7 +20567,7 @@
                 }
               }
             },
-            "description": "The request is not valid. For example, no `browser` and no `browser_id`, a `region` or a `country` for a browser that is not `cloud`, or no paired device to run on. When the arguments do not agree with the input schema of the script, the run fails, with the code `args_invalid`."
+            "description": "The request is not valid. For example, no `browser` and no `browser_id`, a `region` or a `country` for a browser that is not `cloud`, a stealth browser with no `proxy_device_id` where Reduck has no proxy for stealth browsers, or no paired device to run on. When the arguments do not agree with the input schema of the script, the run fails, with the code `args_invalid`."
           },
           "401": {
             "content": {
@@ -20543,7 +20621,7 @@
                 }
               }
             },
-            "description": "Your plan has no runs or no cloud browser time left. Or, you cannot run this version of the script. Or, your token does not hold \"device:read\", which a run on a paired device needs. Or, your account does not have Proxy, which `proxy_device_id` needs (code `feature_locked`)."
+            "description": "Your plan has no runs or no cloud browser time left. Or, you cannot run this version of the script. Or, your token does not hold \"device:read\", which a run on a paired device needs. Or, your account does not have the feature that `proxy_device_id` or `fingerprint` needs (code `feature_locked`)."
           },
           "404": {
             "content": {
